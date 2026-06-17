@@ -195,7 +195,7 @@ a {
   white-space: nowrap;
 }
 
-.game-body span {
+.game-body > span:not(.game-progress) {
   display: -webkit-box;
   overflow: hidden;
   color: var(--muted);
@@ -203,6 +203,32 @@ a {
   line-height: 1.45;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+}
+
+.game-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  min-width: 0;
+  margin-top: 0.15rem;
+}
+
+.game-progress span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.55rem;
+  max-width: 100%;
+  padding: 0 0.45rem;
+  overflow: hidden;
+  color: #344054;
+  background: #f3f5f8;
+  border: 1px solid rgba(223, 228, 234, 0.95);
+  border-radius: 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .empty {

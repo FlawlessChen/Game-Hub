@@ -194,6 +194,13 @@ function escapeAttribute(value) {
     .replaceAll(">", "&gt;");
 }
 
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
 function getArtStyle(game) {
   const cover = game.cover ? `; --cover-image: url("${game.cover}")` : "";
   return escapeAttribute(`--art-bg: ${game.theme}${cover}`);
@@ -209,15 +216,39 @@ function getVisibleGames() {
   return games.filter((game) => getSearchText(game).includes(query));
 }
 
+function getCardProgress(game) {
+  if (!window.GameHubProgress) {
+    return {
+      bestText: "暂无记录",
+      plays: 0,
+      unlockedAchievements: 0,
+      totalAchievements: 0,
+    };
+  }
+
+  return window.GameHubProgress.getGameProgress(game.id);
+}
+
 function gameCard(game) {
+  const progress = getCardProgress(game);
+  const playsText = progress.plays ? `${progress.plays} 次启动` : "未启动";
+  const achievementText = progress.totalAchievements
+    ? `${progress.unlockedAchievements}/${progress.totalAchievements} 成就`
+    : "暂无成就";
+
   return `
     <a class="game-card" href="${game.path}" data-game-start="${game.id}">
       <span class="game-art ${game.cover ? "has-cover" : ""}" style="${getArtStyle(game)}">
-        <span>${game.art}</span>
+        <span>${escapeHtml(game.art)}</span>
       </span>
       <span class="game-body">
-        <strong>${game.name}</strong>
-        <span>${game.description}</span>
+        <strong>${escapeHtml(game.name)}</strong>
+        <span>${escapeHtml(game.description)}</span>
+        <span class="game-progress" aria-label="${escapeAttribute(`${game.name} 进度`)}">
+          <span>${escapeHtml(progress.bestText)}</span>
+          <span>${escapeHtml(playsText)}</span>
+          <span>${escapeHtml(achievementText)}</span>
+        </span>
       </span>
     </a>
   `;
