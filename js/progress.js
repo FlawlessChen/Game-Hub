@@ -169,7 +169,14 @@
 
   function readStore() {
     try {
-      return JSON.parse(localStorage.getItem(STORE_KEY) || '{"games":{}}');
+      const parsed = JSON.parse(localStorage.getItem(STORE_KEY) || '{"games":{}}');
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        return { games: {} };
+      }
+      if (!parsed.games || typeof parsed.games !== "object" || Array.isArray(parsed.games)) {
+        return { ...parsed, games: {} };
+      }
+      return parsed;
     } catch {
       return { games: {} };
     }
