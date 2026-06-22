@@ -351,7 +351,17 @@ h2 {
 
   .game-stage {
     display: grid;
-    grid-template-rows: auto auto auto auto;
+    grid-template-areas:
+      "header"
+      "hud"
+      "board"
+      "controls";
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    align-content: stretch;
+    height: calc(
+      var(--app-height, 100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) -
+        var(--browser-ui-guard, 0px)
+    );
     min-height: calc(
       var(--app-height, 100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) -
         var(--browser-ui-guard, 0px)
@@ -362,6 +372,7 @@ h2 {
   }
 
   .stage-header {
+    grid-area: header;
     align-items: center;
     display: grid;
     grid-template-columns: 1fr;
@@ -399,6 +410,7 @@ h2 {
   }
 
   .mobile-hud {
+    grid-area: hud;
     display: grid;
     grid-template-columns: 44px repeat(4, minmax(0, 1fr));
     gap: 5px;
@@ -451,6 +463,8 @@ h2 {
   }
 
   .board-wrap {
+    grid-area: board;
+    align-self: center;
     justify-self: start;
     width: min(100%, 300px);
     width: min(
@@ -461,13 +475,14 @@ h2 {
               var(--browser-ui-guard, 0px)) / 2
       )
     );
-    min-width: 220px;
+    min-width: min(180px, calc(100vw - 18px));
     max-width: 300px;
     margin: 8px auto;
     border-width: 5px;
   }
 
   .touch-controls {
+    grid-area: controls;
     align-self: end;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     justify-self: start;
@@ -542,35 +557,157 @@ h2 {
 }
 
 @media (max-width: 760px) and (max-height: 700px) {
+  .stage-header {
+    gap: 6px;
+    padding: 6px 8px;
+  }
+
+  .hub-link {
+    margin-bottom: 2px;
+    font-size: 11px;
+  }
+
+  h1 {
+    font-size: 16px;
+  }
+
+  #gameStatus {
+    font-size: 11px;
+  }
+
+  .header-actions button {
+    min-height: 32px;
+    font-size: 12px;
+  }
+
   .mobile-hud {
-    grid-template-columns: 48px repeat(4, minmax(0, 1fr));
-    padding-top: 5px;
+    grid-template-columns: 44px repeat(4, minmax(0, 1fr));
+    padding-top: 4px;
   }
 
   #mobileNextCanvas,
   .mobile-metric {
-    min-height: 48px;
+    min-height: 44px;
   }
 
   #mobileNextCanvas {
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .mobile-metric span {
+    font-size: 10px;
+  }
+
+  .mobile-metric strong {
+    margin-top: 3px;
+    font-size: 14px;
   }
 
   .board-wrap {
     width: min(
       calc(100vw - 18px),
       calc(
-        (var(--app-height, 100dvh) - 198px - env(safe-area-inset-top) - env(safe-area-inset-bottom) -
+        (var(--app-height, 100dvh) - 220px - env(safe-area-inset-top) - env(safe-area-inset-bottom) -
               var(--browser-ui-guard, 0px)) / 2
       )
     );
-    min-width: 190px;
-    margin-block: 6px;
+    min-width: clamp(
+      140px,
+      calc(
+        (var(--app-height, 100dvh) - 220px - env(safe-area-inset-top) - env(safe-area-inset-bottom) -
+              var(--browser-ui-guard, 0px)) / 2
+      ),
+      190px
+    );
+    margin-block: 4px;
     border-width: 4px;
   }
 
+  .touch-controls {
+    gap: 6px;
+  }
+
   .touch-controls button {
-    min-height: 48px;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 760px) and (max-height: 520px) and (orientation: landscape) {
+  .app-shell {
+    width: 100vw;
+  }
+
+  .game-stage {
+    grid-template-areas:
+      "header header header"
+      "hud board controls";
+    grid-template-columns: minmax(74px, 104px) minmax(118px, 1fr) minmax(116px, 170px);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 6px;
+    padding: 0 6px 6px;
+  }
+
+  .stage-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    justify-self: stretch;
+    width: 100%;
+    padding: 6px 2px;
+  }
+
+  .stage-header .hub-link {
+    display: none;
+  }
+
+  .header-actions {
+    width: min(216px, 48vw);
+  }
+
+  .mobile-hud {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-self: center;
+    justify-self: stretch;
+    width: 100%;
+    padding: 0;
+  }
+
+  #mobileNextCanvas {
+    display: none;
+  }
+
+  .mobile-metric {
+    min-height: 40px;
+  }
+
+  .board-wrap {
+    justify-self: center;
+    width: min(
+      calc(
+        (var(--app-height, 100dvh) - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom) -
+              var(--browser-ui-guard, 0px)) / 2
+      ),
+      calc(100vw - 232px),
+      240px
+    );
+    min-width: 118px;
+    max-width: none;
+    margin: 0 auto;
+  }
+
+  .touch-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-self: center;
+    justify-self: stretch;
+    width: 100%;
+    padding: 0;
+  }
+
+  .touch-controls button {
+    min-height: 44px;
+    font-size: 24px;
+  }
+
+  .side-panel {
+    display: none;
   }
 }
