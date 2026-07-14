@@ -272,7 +272,10 @@ function renderHome() {
       ${
         visibleGames.length
           ? `<section class="game-grid" aria-label="游戏列表">${visibleGames.map(gameCard).join("")}</section>`
-          : `<p class="empty">没有找到匹配的游戏。</p>`
+          : `<div class="empty">
+              <p>没有找到与“${escapeHtml(state.query.trim())}”匹配的游戏。</p>
+              <button type="button" class="empty-clear" data-clear-search>清除搜索</button>
+            </div>`
       }
     </section>
   `;
@@ -314,6 +317,13 @@ app.addEventListener("input", (event) => {
 app.addEventListener("click", (event) => {
   const target = event.target;
   if (!(target instanceof Element)) return;
+
+  if (target.closest("[data-clear-search]")) {
+    state.query = "";
+    renderHome();
+    app.querySelector("[data-search]")?.focus();
+    return;
+  }
 
   const startLink = target.closest("[data-game-start]");
   if (!startLink || !window.GameHubProgress) return;

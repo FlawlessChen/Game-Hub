@@ -104,3 +104,26 @@ test("router search input filters and rerenders matching games", () => {
   assert.equal(searchInput.focused, true);
   assert.deepEqual(searchInput.selectionRange, [1, 1]);
 });
+
+test("router empty search state shows query and clear-search action", () => {
+  const { app, searchInput, windowListeners } = createRouterHarness();
+
+  windowListeners.get("DOMContentLoaded")();
+  searchInput.value = "不存在的游戏";
+  searchInput.selectionStart = 6;
+  app.listeners.get("input")({ target: searchInput });
+
+  assert.match(app.innerHTML, /没有找到与“不存在的游戏”匹配的游戏/);
+  assert.match(app.innerHTML, /data-clear-search/);
+  assert.doesNotMatch(app.innerHTML, /game-card/);
+
+  searchInput.focused = false;
+  const clearButton = new FakeElement();
+  clearButton.closest = (selector) => (selector === "[data-clear-search]" ? clearButton : null);
+  app.listeners.get("click")({ target: clearButton });
+
+  assert.doesNotMatch(app.innerHTML, /data-clear-search/);
+  assert.match(app.innerHTML, /贪吃蛇/);
+  assert.match(app.innerHTML, /飞机大战/);
+  assert.equal(searchInput.focused, true);
+});
