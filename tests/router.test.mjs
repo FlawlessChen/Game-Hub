@@ -42,7 +42,7 @@ class FakeInputElement extends FakeElement {
   }
 }
 
-function createRouterHarness() {
+function createRouterHarness({ lastPlayedById = {} } = {}) {
   const app = new FakeElement();
   const searchInput = new FakeInputElement();
   app.searchInput = searchInput;
@@ -55,12 +55,13 @@ function createRouterHarness() {
     },
     window: {
       GameHubProgress: {
-        getGameProgress() {
+        getGameProgress(gameId) {
           return {
             bestText: "暂无记录",
             plays: 0,
             unlockedAchievements: 0,
             totalAchievements: 3,
+            lastPlayed: lastPlayedById[gameId] || "",
           };
         },
         recordLaunch() {},
@@ -103,6 +104,40 @@ test("router search input filters and rerenders matching games", () => {
   assert.doesNotMatch(app.innerHTML, /飞机大战/);
   assert.equal(searchInput.focused, true);
   assert.deepEqual(searchInput.selectionRange, [1, 1]);
+});
+
+test("router orders recently played games first and keeps the rest stable", () => {
+  const { app, windowListeners } = createRouterHarness({
+    lastPlayedById: {
+      tetris: "2026-07-14T10:00:00.000Z",
+      memory: "2026-07-13T09:00:00.000Z",
+      snake: "not-a-date",
+    },
+  });
+
+  windowListeners.get("DOMContentLoaded")();
+
+  const order = [...app.innerHTML.matchAll(/data-game-start="([^"]+)"/g)].map(
+    (match) => match[1]
+  );
+  assert.deepEqual(order.slice(0, 2), ["tetris", "memory"]);
+  assert.deepEqual(order.slice(2), [
+    "2048",
+    "snake",
+    "plane",
+    "flappy",
+    "mole",
+    "brick",
+    "watermelon",
+    "fruit-slice",
+    "pop-blocks",
+    "jump",
+    "dodge",
+    "coin-catch",
+    "nsshaft",
+    "needle",
+    "tower",
+  ]);
 });
 
 test("router empty search state shows query and clear-search action", () => {

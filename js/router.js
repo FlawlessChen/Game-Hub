@@ -212,8 +212,24 @@ function getSearchText(game) {
 
 function getVisibleGames() {
   const query = state.query.trim().toLowerCase();
-  if (!query) return games;
-  return games.filter((game) => getSearchText(game).includes(query));
+  const visible = query
+    ? games.filter((game) => getSearchText(game).includes(query))
+    : games;
+  return sortByRecentPlay(visible);
+}
+
+function getLastPlayedTime(game) {
+  if (!window.GameHubProgress) return 0;
+  const time = Date.parse(window.GameHubProgress.getGameProgress(game.id).lastPlayed || "");
+  return Number.isFinite(time) ? time : 0;
+}
+
+// 玩过的游戏按最近游玩时间靠前，未玩过或时间无效的保持原有顺序。
+function sortByRecentPlay(list) {
+  return list
+    .map((game, index) => ({ game, index, lastPlayed: getLastPlayedTime(game) }))
+    .sort((a, b) => b.lastPlayed - a.lastPlayed || a.index - b.index)
+    .map((item) => item.game);
 }
 
 function getCardProgress(game) {
